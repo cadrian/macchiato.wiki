@@ -1,7 +1,7 @@
 This page will explain how the different elements of the Macchiato
 language work together.
 
-For now please refer to the [Syntax](Syntax.md) page which gives some
+For now please refer to the [Syntax](Syntax) page which gives some
 basic understanding of how the language is put together.
 
 Below is copied from the old README file. It needs to be cleaned up
