@@ -154,7 +154,7 @@ ends. That allows a function to act as an expression.
 
 Example:
 
-```
+```javascript
 def hello(name) {
     print("Hello, " + name + "!");
 }
@@ -162,7 +162,7 @@ def hello(name) {
 
 Such a function would be called this way, for instance:
 
-```
+```javascript
 hello("World");
 ```
 
@@ -184,7 +184,7 @@ triggered.
 
 Example:
 
-```
+```javascript
 (event.type == NOTE_ON) and (event.velocity > 0) {
     velocity[event.channel][event.pitch] = event.velocity;
     emit;
