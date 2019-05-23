@@ -1,0 +1,1 @@
+This page will explain how to install Macchiato.
