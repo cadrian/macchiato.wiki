@@ -1,0 +1,1 @@
+This page will explain how the different elements of the Macchiato language work together.
