@@ -33,8 +33,7 @@ Instruction ::= Block
              |  Local
              |  Next
              |  While
-             |  "result" (InstructionTarget)* InstructionSuffix
-             |  Identifier (InstructionTarget)* InstructionSuffix
+             |  ("result" | Identifier) (InstructionTarget)* InstructionSuffix
 
 InstructionTarget ::= "[" Expression "]"
                    |  "." Identifier
