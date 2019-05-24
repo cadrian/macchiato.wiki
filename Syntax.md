@@ -43,7 +43,7 @@ import world "/multiverse/universe/milkyway/earth.mac";
 This statement imports all the functions defined in the
 ``/multiverse/universe/milkyway/earth.mac`` file. To access those
 functions, simply prefix their name with the name given in the
-statement (here: ``world``).
+statement (here: ``world``) and a dot.
 
 For instance, if ``earth.mac`` contains a function named ``hello``,
 that function may be called using ``world.hello()``.
