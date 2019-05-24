@@ -82,6 +82,8 @@ Example instruction |What it does
 ``if this then { that(); }`` | A conditional instruction: if ``this`` is _true_, then the following block is called. Otherwise, nothing is done. Note: ``then`` is always followed by a block (even if there is only one instruction).
 ``if this then { foo(); } else { bar(); }`` | Another conditional instruction. This time, if ``this`` is false, the second block is called. Note: ``else`` is also always followed by a block (even if there is only one instruction).
 ``while this_is_true() { run_me(); }`` | Execute the block as long as the ``this_is_true`` function returns _true_. Note: the instructions to perform are always gathered in a block (even if there is only one instruction).
+``for val in cont { do_something(val); }`` | Execute the block once per value in the ``cont`` container. If the container is an array, the values are the content of the array, dispatched by index order. If the container is a dictionary, the values are the values of the dictionary, in no particular order.
+`` for k, v in cont { do_something_else(k, v); }`` | Execute the block once per key–value pair in the ``cont`` container. If the container is an array, the keys are the indices and the values are the content of the array, dispatched by index order. If the container is a dictionary, the keys and values are those of the dictionary, in no particular order.
 
 ### Expressions
 
