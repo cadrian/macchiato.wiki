@@ -25,8 +25,7 @@ Condition ::= "BEGIN" "SEQUENCE"
            |  "END" "TRACK"
            |  Expression
 
-Instruction ::= Assignment
-             |  Block
+Instruction ::= Block
              |  Call
              |  Emit
              |  For
@@ -41,13 +40,13 @@ InstructionTarget ::= "[" Expression "]"
                    |  "." Identifier
 
 InstructionSuffix ::= ProcedureCall
-                   |  "=" Expression
+                   |  Assignment
 
 Block ::= "{" (Instruction)* "}"
 
-Assignment ::= (Identifier | "result") IdentifierSuffix "=" Expression ";"
-
 ProcedureCall ::= "(" (Expression ("," Expression)*)? ")" ";"
+
+Assignment ::= "=" Expression
 
 CallName ::= Identifier ("." Identifier)*
 
