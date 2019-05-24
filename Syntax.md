@@ -66,11 +66,11 @@ memory or on disk…) or to give away (e.g. print it…).
 The instructions are:
 * A block: several instructions in a row, grouped together between curly brackets
 * A function call: a name (possibly with dots, see that later on), parentheses, and expressions into those parentheses, separated by commas
-* An assignment: give a value a name
+* An assignment: give an expression a name
 * A condition: if an expression then do something, else do something else
 * A loop: while some condition holds, do something; or do something that many times
-* The specific ``emit`` keyword: emit a MIDI event and don't evaluate anything more for the current event (skip to the next event and start again).
-* The specific ``next`` keyword: skip to the end of a loop block and engage the next run of the loop
+* The specific ``emit`` keyword: emit a MIDI event
+* The specific ``next`` keyword: don't evaluate anything more for the current event (skip to the next event and start again)
 
 Example instruction |What it does
 --------------------|------------
