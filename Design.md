@@ -34,12 +34,20 @@ Instruction ::= Assignment
              |  Local
              |  Next
              |  While
+             |  "result" (InstructionTarget)* InstructionSuffix
+             |  Identifier (InstructionTarget)* InstructionSuffix
+
+InstructionTarget ::= "[" Expression "]"
+                   |  "." Identifier
+
+InstructionSuffix ::= ProcedureCall
+                   |  "=" Expression
 
 Block ::= "{" (Instruction)* "}"
 
 Assignment ::= (Identifier | "result") IdentifierSuffix "=" Expression ";"
 
-Call ::= CallName "(" (Expression ("," Expression)*)? ")" ";"
+ProcedureCall ::= "(" (Expression ("," Expression)*)? ")" ";"
 
 CallName ::= Identifier ("." Identifier)*
 
@@ -91,14 +99,15 @@ AtomicExpression ::= ManifestString
                   |  ManifestArray
                   |  ManifestDictionary
                   |  ManifestNumber
-                  |  Call
-                  |  Identifier
+                  |  Identifier (FunctionCall)?
                   |  "result"
                   |  "false"
                   |  "true"
                   |  "(" Expression ")"
 
 IdentifierSuffix ::= ("[" Expression "]" | "." Identifier (FunctionCall)?)*
+
+FunctionCall ::= "(" (Expression ("," Expression)*)? ")"
 
 ManifestString ::= /"([^"]|\\.)*"/
 
