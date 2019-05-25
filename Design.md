@@ -7,11 +7,29 @@ quite strict conventions (notably, blocks are mandatory in some
 cases).
 
 ```
-Ruleset ::= (Import | Def | Filter)*
+Ruleset ::= (Import | Def | Class | Filter)*
 
 Import ::= "import" Identifier ManifestString ";"
 
-Def ::= "def" Identifier FormalArgs Block
+Def ::= "def" Identifier FormalArgs (Requires)? (Ensures)? (Block | ";")
+
+Requires ::= "requires" Expression
+
+Ensures ::= "ensures" Expression
+
+Class ::= "class" Identifier Inheritance (Invariant)? ClassBlock
+
+Inheritance ::= ("(" (Parent ("," Parent)*)?  ")")?
+
+Parent ::= Identifier ("." Identifier)*
+
+Rename ::= Identifier "as" Identifier
+
+Invariant ::= "where" Expression
+
+ClassBlock ::= "{" (Field | Def)* "}"
+
+Field ::= Identifier ";"
 
 Identifier ::= /[A-Za-z_][0-9A-Za-z]*/
 
@@ -102,6 +120,7 @@ AtomicExpression ::= ManifestString
                   |  "false"
                   |  "true"
                   |  "(" Expression ")"
+                  |  "old" Expression
 
 IdentifierSuffix ::= ("[" Expression "]" | "." Identifier (FunctionCall)?)*
 
