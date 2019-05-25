@@ -1,8 +1,142 @@
-This page will explain how the different elements of the Macchiato
-language work together.
+This page will provide some advanced discussion on how the Macchiato
+language works.
 
-For now please refer to the [Syntax](Syntax) page which gives some
+Be sure to first refer to the [Syntax](Syntax) page which gives some
 basic understanding of how the language is put together.
+
+# Events and event filters
+
+The first _raison d'être_ of Macchiato is to manipulate MIDI events
+and output either the same ones, or transformed events depending on
+some decisions.
+
+So it is normal to begin with those.
+
+Macchiato files normally contain at least event filters. Those filters
+are comprised of:
+* an expression
+* an execution block
+
+The Macchiato interpreter runs through those filters for each MIDI
+event from the MIDI input file.
+
+Although the expression could be any boolean expression, it usually
+filters on the current MIDI event. For instance: filter on NOTE_ON
+events with a non-zero velocity:
+
+```
+(event.Type == NOTE_ON) and (event.Velocity > 0) {
+    // An execution block...
+}
+```
+
+The known MIDI events and their properties are detailed below.
+
+# MIDI Events
+
+By convention, MIDI events are upper-case. The known events are:
+
+MIDI event | role
+---------- | ---------
+`CHANNEL_PREFIX` | not yet implemented
+`CHANNEL_PRESSURE` | channel pressure
+`CONTROL_CHANGE` | control change
+`COPYRIGHT` | copyright text
+`CUE_POINT` | CUE point
+`END_OF_TRACK` | end of track
+`INSTRUMENT_NAME` | instrument change
+`KEY_SIGNATURE` | key signature
+`LYRICS` | lyrics text
+`MARKER_TEXT` | marker text
+`MODULATION` | modulation
+`NOTE_OFF` | stop playing a note
+`NOTE_ON` | start playing a note
+`PITCH_BEND` | change the note frequency
+`POLY_PRESSURE` | poly-pressure
+`PROGRAM_CHANGE` | program change
+`SEQUENCE_NUMBER` | sequence number
+`TEMPO` | tempo
+`TEXT` | some text
+`TIME_SIGNATURE` | time signature
+`TRACK_NAME` | track name text
+
+### Event value
+
+The `event` system variable contains all the information necessary to
+identify the event currently being treated. It contains the following
+information:
+
+Identifier | Content
+---------- | --------
+`event.Tick` | The MIDI tick at which the event happens
+`event.Type` | The type of the event, either a meta message event: `SEQUENCE_NUMBER`, `TEXT`, `COPYRIGHT`, `TRACK_NAME`, `INSTRUMENT_NAME`, `LYRICS`, `MARKER_TEXT`, `CUE_POINT`, `CHANNEL_PREFIX`, `END_OF_TRACK`, `TEMPO`, `TIME_SIGNATURE`, `KEY_SIGNATURE`; or a short message event: `NOTE_OFF`, `NOTE_ON`, `POLY_PRESSURE`, `CONTROL_CHANGE`, `PROGRAM_CHANGE`, `CHANNEL_PRESSURE`, `PITCH_BEND`.
+`event.Sequence` | Only for `SEQUENCE_NUMBER` events: the sequence number
+`event.Text` | Only for text meta events (i.e. `TEXT`, `COPYRIGHT`, `TRACK_NAME`, `INSTRUMENT_NAME`, `LYRICS`, `MARKER_TEXT`, `CUE_POINT`): the text string
+`event.Bpm` | Only for `TEMPO` events: the number of beats per minute
+`event.Numerator` | Only for `TIME_SIGNATURE` events: the signature numerator
+`event.Denominator` | Only for `TIME_SIGNATURE` events: the signature denominator
+`event.Metronome` | Only for `TIME_SIGNATURE` events: the signature metronome, i.e. the number of MIDI ticks per metronome beat (usually 24)
+`event.Ticks` | Only for `TIME_SIGNATURE` events: the signature ticks, i.e. the number of 32ths that happen per quarter note (usually 8)
+`event.KeySig` | Only for `KEY_SIGNATURE`events: the key signature, between -7 and 7 (Cb to C# major, or Ab to A# minor)
+`event.Mode` | Only for `KEY_SIGNATURE`events: the key mode, 0 for major and 1 for minor
+`event.Channel` | Only for short message events (i.e. `NOTE_OFF`, `NOTE_ON`, `POLY_PRESSURE`, `CONTROL_CHANGE`, `PROGRAM_CHANGE`, `CHANNEL_PRESSURE`, `PITCH_BEND`): the channel to which the event applies
+`event.Velocity` | Only for `NOTE_ON` and `NOTE_OFF` events: the velocity of the note being resp. pushed or released
+`event.Pitch` | Only for `NOTE_ON` and `NOTE_OFF` events: the pitch of the note being resp. pushed or released
+`event.Pressure` | Only for `POLY_PRESSURE` and `CHANNEL_PRESSURE` events: the pressure to apply
+`event.Mpc` | Only for `CONTROL_CHANGE` events: the type of Multi-Point Controller: either sliding controllers: `BANK`, `MODULATION_WHEEL`, `BREATH`, `FOOT`, `PORTAMENTO_TIME`, `CHANNEL_VOLUME`, `BALANCE`, `PAN`, `EXPRESSION`, `EFFECT_1`, `EFFECT_2`, `GENERAL_PURPOSE_1`, `GENERAL_PURPOSE_2`, `GENERAL_PURPOSE_3`, `GENERAL_PURPOSE_4`, `FINE_BANK`, `FINE_MODULATION_WHEEL`, `FINE_BREATH`, `FINE_FOOT`, `FINE_PORTAMENTO_TIME`, `FINE_CHANNEL_VOLUME`, `FINE_BALANCE`, `FINE_PAN`, `FINE_EXPRESSION`, `FINE_EFFECT_1`, `FINE_EFFECT_2`, `FINE_GENERAL_PURPOSE_1`, `FINE_GENERAL_PURPOSE_2`, `FINE_GENERAL_PURPOSE_3`, `FINE_GENERAL_PURPOSE_4`; or switch controllers: `DAMPER_PEDAL`, `PORTAMENTO`, `SOSTENUTO`, `SOFT_PEDAL`, `LEGATO_PEDAL`, `NRPN_MSB`, `NRPN_LSB`, `RPN_MSB`, `RPN_LSB`, `PARAMETER_VALUE`, `FINE_PARAMETER_VALUE`
+`event.value` | For `CONTROL_CHANGE` events: the value of the Multi-Point Controller (either a number between 0 and 127 for sliding controllers; or a boolean for switch controllers); for `PITCH_BEND` events: the value of the pitch bend (between -8192 and 8191); for `MODULATION` events: the value of the modulation wheel (between 0 and 127)
+`event.Patch` | Only for `PROGRAM_CHANGE` events: the patch number
+
+### Event functions
+
+New events can be emitted. Those events are built using the following functions:
+
+Function name | Arguments
+------------- | ---------
+`CHANNEL_PREFIX` | not yet implemented
+`CHANNEL_PRESSURE` | `channel` the event channel; `pressure`: the pressure between 0 and 127
+`CONTROL_CHANGE` | `channel` the event channel; `mpc`: the Multi-Point Controller (either sliding controllers: `BANK`, `MODULATION_WHEEL`, `BREATH`, `FOOT`, `PORTAMENTO_TIME`, `CHANNEL_VOLUME`, `BALANCE`, `PAN`, `EXPRESSION`, `EFFECT_1`, `EFFECT_2`, `GENERAL_PURPOSE_1`, `GENERAL_PURPOSE_2`, `GENERAL_PURPOSE_3`, `GENERAL_PURPOSE_4`, `FINE_BANK`, `FINE_MODULATION_WHEEL`, `FINE_BREATH`, `FINE_FOOT`, `FINE_PORTAMENTO_TIME`, `FINE_CHANNEL_VOLUME`, `FINE_BALANCE`, `FINE_PAN`, `FINE_EXPRESSION`, `FINE_EFFECT_1`, `FINE_EFFECT_2`, `FINE_GENERAL_PURPOSE_1`, `FINE_GENERAL_PURPOSE_2`, `FINE_GENERAL_PURPOSE_3`, `FINE_GENERAL_PURPOSE_4`, or switch controllers: `DAMPER_PEDAL`, `PORTAMENTO`, `SOSTENUTO`, `SOFT_PEDAL`, `LEGATO_PEDAL`, or MIDI parameters: `NRPN_MSB`, `NRPN_LSB`, `RPN_MSB`, `RPN_LSB`, `PARAMETER_VALUE`, `FINE_PARAMETER_VALUE`); `value`: either a number between 0 and 127 (for sliding controllers and MIDI parameters) or a boolean (for switch controllers)
+`COPYRIGHT` | `text`: the text string
+`CUE_POINT` | `text`: the text string
+`END_OF_TRACK` | no arguments
+`INSTRUMENT_NAME` | `text`: the text string
+`KEY_SIGNATURE` | `keysig`: the key signature, between -7 and 7 (Cb to C# major, or Ab to A# minor); `mode`: 0 for major or 1 for minor
+`LYRICS` | `text`: the text string
+`MARKER_TEXT` | `text`: the text string
+`MODULATION` | `value`: the modulation wheel value between 0 and 127
+`NOTE_OFF` | `channel` the event channel; `velocity`: the velocity between 0 and 127; `pitch` the note pitch netween 0 and 127
+`NOTE_ON` | `channel` the event channel; `velocity`: the velocity between 0 and 127; `pitch` the note pitch netween 0 and 127
+`PITCH_BEND` | `channel` the event channel; `value`: the pitch bend value between -8192 and 8191
+`POLY_PRESSURE` | `channel` the event channel; `pressure`: the pressure between 0 and 127
+`PROGRAM_CHANGE` | `channel` the event channel; `patch`: the patch number between 0 and 127
+`SEQUENCE_NUMBER` | `sequence`: number between 0 and 127
+`TEMPO` | `bpm`: number of beats per minute
+`TEXT` | `text`: the text string
+`TIME_SIGNATURE` | `numerator`: the signature numerator; `denominator`: the signature denominator; `metronome`: the number of MIDI ticks per metronome beat; `ticks`: the number of 32ths that happen per quarter note
+`TRACK_NAME` | `text`: the text string
+
+# Defs
+
+"Defs" are what Macchiato calls named functions and procedures.
+
+Those defs have the following particularities:
+* They have a name
+* They take arguments
+* They can return a value (by assigning it to the `result` local variable)
+* They can have local variables (note that event filter execution
+  blocks cannot)
+
++ contract
+
+# Object-Oriented Programming
+
+Although less frequently used, Macchiato allows quite advanced usage
+of Object-Oriented techniques. Its semantics is a blend of Go, Python,
+and Eiffel.
+
+_to be continued…_
+
+# To be sorted…
 
 Below is copied from the old README file. It needs to be cleaned up
 and organized.
@@ -43,61 +177,6 @@ Some functions and values are provided natively by the interpreter.
 
 The `arguments` variable is predefined and returns an array of the
 strings passed to the program.
-
-### Event value
-
-The `event` variable contains all the information necessary to
-identify the event currently being treated. It contains the following
-information:
-
-Identifier | Content
----------- | --------
-`event.tick` | The MIDI tick at which the event happens
-`event.type` | The type of the event, either a meta message event: `SEQUENCE_NUMBER`, `TEXT`, `COPYRIGHT`, `TRACK_NAME`, `INSTRUMENT_NAME`, `LYRICS`, `MARKER_TEXT`, `CUE_POINT`, `CHANNEL_PREFIX`, `END_OF_TRACK`, `TEMPO`, `TIME_SIGNATURE`, `KEY_SIGNATURE`; or a short message event: `NOTE_OFF`, `NOTE_ON`, `POLY_PRESSURE`, `CONTROL_CHANGE`, `PROGRAM_CHANGE`, `CHANNEL_PRESSURE`, `PITCH_BEND`.
-`event.sequence` | Only for `SEQUENCE_NUMBER` events: the sequence number
-`event.text` | Only for text meta events (i.e. `TEXT`, `COPYRIGHT`, `TRACK_NAME`, `INSTRUMENT_NAME`, `LYRICS`, `MARKER_TEXT`, `CUE_POINT`): the text string
-`event.bpm` | Only for `TEMPO` events: the number of beats per minute
-`event.numerator` | Only for `TIME_SIGNATURE` events: the signature numerator
-`event.denominator` | Only for `TIME_SIGNATURE` events: the signature denominator
-`event.metronome` | Only for `TIME_SIGNATURE` events: the signature metronome, i.e. the number of MIDI ticks per metronome beat (usually 24)
-`event.ticks` | Only for `TIME_SIGNATURE` events: the signature ticks, i.e. the number of 32ths that happen per quarter note (usually 8)
-`event.keysig` | Only for `KEY_SIGNATURE`events: the key signature, between -7 and 7 (Cb to C# major, or Ab to A# minor)
-`event.mode` | Only for `KEY_SIGNATURE`events: the key mode, 0 for major and 1 for minor
-`event.channel` | Only for short message events (i.e. `NOTE_OFF`, `NOTE_ON`, `POLY_PRESSURE`, `CONTROL_CHANGE`, `PROGRAM_CHANGE`, `CHANNEL_PRESSURE`, `PITCH_BEND`): the channel to which the event applies
-`event.velocity` | Only for `NOTE_ON` and `NOTE_OFF` events: the velocity of the note being resp. pushed or released
-`event.pitch` | Only for `NOTE_ON` and `NOTE_OFF` events: the pitch of the note being resp. pushed or released
-`event.pressure` | Only for `POLY_PRESSURE` and `CHANNEL_PRESSURE` events: the pressure to apply
-`event.mpc` | Only for `CONTROL_CHANGE` events: the type of Multi-Point Controller: either sliding controllers: `BANK`, `MODULATION_WHEEL`, `BREATH`, `FOOT`, `PORTAMENTO_TIME`, `CHANNEL_VOLUME`, `BALANCE`, `PAN`, `EXPRESSION`, `EFFECT_1`, `EFFECT_2`, `GENERAL_PURPOSE_1`, `GENERAL_PURPOSE_2`, `GENERAL_PURPOSE_3`, `GENERAL_PURPOSE_4`, `FINE_BANK`, `FINE_MODULATION_WHEEL`, `FINE_BREATH`, `FINE_FOOT`, `FINE_PORTAMENTO_TIME`, `FINE_CHANNEL_VOLUME`, `FINE_BALANCE`, `FINE_PAN`, `FINE_EXPRESSION`, `FINE_EFFECT_1`, `FINE_EFFECT_2`, `FINE_GENERAL_PURPOSE_1`, `FINE_GENERAL_PURPOSE_2`, `FINE_GENERAL_PURPOSE_3`, `FINE_GENERAL_PURPOSE_4`; or switch controllers: `DAMPER_PEDAL`, `PORTAMENTO`, `SOSTENUTO`, `SOFT_PEDAL`, `LEGATO_PEDAL`, `NRPN_MSB`, `NRPN_LSB`, `RPN_MSB`, `RPN_LSB`, `PARAMETER_VALUE`, `FINE_PARAMETER_VALUE`
-`event.value` | For `CONTROL_CHANGE` events: the value of the Multi-Point Controller (either a number between 0 and 127 for sliding controllers; or a boolean for switch controllers); for `PITCH_BEND` events: the value of the pitch bend (between -8192 and 8191); for `MODULATION` events: the value of the modulation wheel (between 0 and 127)
-`event.patch` | Only for `PROGRAM_CHANGE` events: the patch number
-
-### Event functions
-
-New events can be emitted. Those events are built using the following functions:
-
-Function name | Arguments
-------------- | ---------
-`CHANNEL_PREFIX` | not yet implemented
-`CHANNEL_PRESSURE` | `channel` the event channel; `pressure`: the pressure between 0 and 127
-`CONTROL_CHANGE` | `channel` the event channel; `mpc`: the Multi-Point Controller (either sliding controllers: `BANK`, `MODULATION_WHEEL`, `BREATH`, `FOOT`, `PORTAMENTO_TIME`, `CHANNEL_VOLUME`, `BALANCE`, `PAN`, `EXPRESSION`, `EFFECT_1`, `EFFECT_2`, `GENERAL_PURPOSE_1`, `GENERAL_PURPOSE_2`, `GENERAL_PURPOSE_3`, `GENERAL_PURPOSE_4`, `FINE_BANK`, `FINE_MODULATION_WHEEL`, `FINE_BREATH`, `FINE_FOOT`, `FINE_PORTAMENTO_TIME`, `FINE_CHANNEL_VOLUME`, `FINE_BALANCE`, `FINE_PAN`, `FINE_EXPRESSION`, `FINE_EFFECT_1`, `FINE_EFFECT_2`, `FINE_GENERAL_PURPOSE_1`, `FINE_GENERAL_PURPOSE_2`, `FINE_GENERAL_PURPOSE_3`, `FINE_GENERAL_PURPOSE_4`, or switch controllers: `DAMPER_PEDAL`, `PORTAMENTO`, `SOSTENUTO`, `SOFT_PEDAL`, `LEGATO_PEDAL`, or MIDI parameters: `NRPN_MSB`, `NRPN_LSB`, `RPN_MSB`, `RPN_LSB`, `PARAMETER_VALUE`, `FINE_PARAMETER_VALUE`); `value`: either a number between 0 and 127 (for sliding controllers and MIDI parameters) or a boolean (for switch controllers)
-`COPYRIGHT` | `text`: the text string
-`CUE_POINT` | `text`: the text string
-`END_OF_TRACK` | no arguments
-`INSTRUMENT_NAME` | `text`: the text string
-`KEY_SIGNATURE` | `keysig`: the key signature, between -7 and 7 (Cb to C# major, or Ab to A# minor); `mode`: 0 for major or 1 for minor
-`LYRICS` | `text`: the text string
-`MARKER_TEXT` | `text`: the text string
-`MODULATION` | `value`: the modulation wheel value between 0 and 127
-`NOTE_OFF` | `channel` the event channel; `velocity`: the velocity between 0 and 127; `pitch` the note pitch netween 0 and 127
-`NOTE_ON` | `channel` the event channel; `velocity`: the velocity between 0 and 127; `pitch` the note pitch netween 0 and 127
-`PITCH_BEND` | `channel` the event channel; `value`: the pitch bend value between -8192 and 8191
-`POLY_PRESSURE` | `channel` the event channel; `pressure`: the pressure between 0 and 127
-`PROGRAM_CHANGE` | `channel` the event channel; `patch`: the patch number between 0 and 127
-`SEQUENCE_NUMBER` | `sequence`: number between 0 and 127
-`TEMPO` | `bpm`: number of beats per minute
-`TEXT` | `text`: the text string
-`TIME_SIGNATURE` | `numerator`: the signature numerator; `denominator`: the signature denominator; `metronome`: the number of MIDI ticks per metronome beat; `ticks`: the number of 32ths that happen per quarter note
-`TRACK_NAME` | `text`: the text string
 
 ### Other functions
 
