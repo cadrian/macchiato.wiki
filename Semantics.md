@@ -182,7 +182,7 @@ dictionary is done in no particular order (the only certain thing is
 that all values will be handled).
 
 _Manifest dictionaries_ are dictionaries directly written in the
-source code. They are written using curly brackets/
+source code. They are written using curly brackets.
 
 Method | Usage
 -------|------
