@@ -224,9 +224,9 @@ Function name | Arguments
 
 Notes:
  * `read` and `write` handle file writing of complete objects. The
-   notation used is similar to (yet different from) JSON. The
+   notation used is similar to (yet different from) JSON. The main
    difference is that the array indexes are also recorded (because
-   they are sparse arrays); and, still, no `null`.
+   they are sparse arrays). There is also no `null`.
  * `toString` and `fromString` work in a similar way; but the data is
    kept in a string instead of being read from / written to a file.
 
