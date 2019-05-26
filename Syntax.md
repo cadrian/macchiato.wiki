@@ -70,7 +70,7 @@ The instructions are:
 * A condition: if an expression then do something, else do something else
 * A loop: while some condition holds, do something; or do something that many times
 * The specific ``emit`` keyword: emit a MIDI event
-* The specific ``next`` keyword: don't evaluate anything more for the current event (skip to the next event and start again)
+* The specific ``next`` keyword: don't evaluate anything more for the current event (skip to the next event and start again). Special meaning in the _BEGIN TRACK_ filter: in that case, don't evaluate the track at all and skip to the next track.
 
 Example instruction |What it does
 --------------------|------------

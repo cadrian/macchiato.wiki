@@ -126,7 +126,31 @@ Those defs have the following particularities:
 * They can have local variables (note that event filter execution
   blocks cannot)
 
-+ contract
+Defs also have what some call "contracts": a def contract is how it
+declares its behaviour is:
+* What it expects when called — this is called the _precondition_ and
+  is introduced by the `requires` keyword
+* What it provides — this is called the _postcondition_ and is
+  introduced by the `ensures` keyword
+
+The precondition and postcondition can be:
+* A simple boolean: it must be true
+* An array: all the values must be true
+* A dictionary: all the values must be true
+
+Any other kind of expression is refused and will raise an error.
+
+# Modules
+
+Modules can be viewed as a _coherent unit of computation_. They are
+simply reified as separate Macchiato rule files. Those files usually
+do not contain filters (but they can).
+
+Modularity helps organize the program. It provides a simple
+encapsulation mechanism: when importing a module, _only the public
+defs and classes_ can be accessed. A def or a class is public if its
+name starts with an upper-case letter. Everything else is private to
+the module.
 
 # Object-Oriented Programming
 
@@ -134,7 +158,39 @@ Although less frequently used, Macchiato allows quite advanced usage
 of Object-Oriented techniques. Its semantics is a blend of Go, Python,
 and Eiffel.
 
-_to be continued…_
+In Macchiato it is possible to declare classes. Those classes allow
+usual object-oriented programming, and have the following
+characteristics:
+
+* Public members (fields and defs) are those with a name starting by
+  an upper-case letter. Every other member is private (accessible only
+  by the class and its descendants). Note that an object cannot access
+  private members of another object _even if it is of the same class_.
+
+* Defs can be abstract: simply end them with a semi-colon instead of a
+  block.
+
+* Multiple inheritance is possible. Name clashes must be resolved
+  (more on that below).
+
+* Classes can have contracts too:
+  * Class defs must honor _their postcondition and all the
+  postconditions of their precursors_
+  * Class defs must honor _any of their precondition and their
+    precursors'_
+  * Classes themselves can have _invariants_, introduced by the
+    `where`keyword. The invariant must hold at all time.
+
+## Name clash resolution
+
+Class fields have unique names. When there is multiple inheritance,
+all the fields from all the parents must have distinct names.
+
+Class defs are joined. The junction will happen if:
+* They all have the same number of arguments
+* They are all abstract, except one; or there is a redefinition in the
+  class
+
 
 # To be sorted…
 
