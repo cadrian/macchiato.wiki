@@ -115,128 +115,103 @@ Function name | Arguments
 `TIME_SIGNATURE` | `numerator`: the signature numerator; `denominator`: the signature denominator; `metronome`: the number of MIDI ticks per metronome beat; `ticks`: the number of 32ths that happen per quarter note
 `TRACK_NAME` | `text`: the text string
 
-# Defs
+# Native functions and objects
 
-"Defs" are what Macchiato calls named functions and procedures.
+Apart from events (see above), Macchiato provides a number of native
+tools in the form of native functions and objects.
 
-Those defs have the following particularities:
-* They have a name
-* They take arguments
-* They can return a value (by assigning it to the `result` local variable)
-* They can have local variables (note that event filter execution
-  blocks cannot)
+## Native data structures and methods
 
-Defs also have what some call "contracts": a def contract is how it
-declares its behaviour is:
-* What it expects when called — this is called the _precondition_ and
-  is introduced by the `requires` keyword
-* What it provides — this is called the _postcondition_ and is
-  introduced by the `ensures` keyword
+Macchiato defines a few native data structures with some
+methods. Methods are functions with a target (typically, at the left
+side of a dot). Some objects provide native methods.
 
-The precondition and postcondition can be:
-* A simple boolean: it must be true
-* An array: all the values must be true
-* A dictionary: all the values must be true
+### Numbers
 
-Any other kind of expression is refused and will raise an error.
+Numbers are scalar objects. Only integer values are known to
+Macchiato.
 
-# Modules
+### Strings
 
-Modules can be viewed as a _coherent unit of computation_. They are
-simply reified as separate Macchiato rule files. Those files usually
-do not contain filters (but they can).
+Strings are sequences of any characters.
 
-Modularity helps organize the program. It provides a simple
-encapsulation mechanism: when importing a module, _only the public
-defs and classes_ can be accessed. A def or a class is public if its
-name starts with an upper-case letter. Everything else is private to
-the module.
+_Manifest strings_ are strings directly written in the source
+code. Thay are written using double quotes.
 
-# Object-Oriented Programming
+### Regular expressions
 
-Although less frequently used, Macchiato allows quite advanced usage
-of Object-Oriented techniques. Its semantics is a blend of Go, Python,
-and Eiffel.
+Regular expression patterns are well-formed regular expression that
+can be matched against a string.
 
-In Macchiato it is possible to declare classes. Those classes allow
-usual object-oriented programming, and have the following
-characteristics:
+_Manifest patterns_ are patterns directly written in the source
+code. They are written using forward slashes.
 
-* Public members (fields and defs) are those with a name starting by
-  an upper-case letter. Every other member is private (accessible only
-  by the class and its descendants). Note that an object cannot access
-  private members of another object _even if it is of the same class_.
+Type | Method | Usage
+-----|--------|------
+Pattern | `Matcher` | Return a Matcher that matches a given string
+Matcher | `Matches` | Return true if the string matches the pattern
+Matcher | `Group` | Return the content of a group. The argument is either a number (n-th group) or a string (named group).
 
-* Defs can be abstract: simply end them with a semi-colon instead of a
-  block.
+Note: there is also the `~` operator which natively matches a Pattern
+to a String.
 
-* Multiple inheritance is possible. Name clashes must be resolved
-  (more on that below).
+### Arrays
 
-* Classes can have contracts too:
-  * Class defs must honor _their postcondition and all the
-  postconditions of their precursors_
-  * Class defs must honor _any of their precondition and their
-    precursors'_
-  * Classes themselves can have _invariants_, introduced by the
-    `where`keyword. The invariant must hold at all time.
+Arrays are an ordered collection of data. Each value is assigned to an
+index. Iterating through the array is done in ascending index order.
 
-## Name clash resolution
+_Manifest arrays_ are arrays directly written in the source code. They
+are written using square brackets. In that case the indices are
+consecutive, ascending, starting from zero.
 
-Class fields have unique names. When there is multiple inheritance,
-all the fields from all the parents must have distinct names.
+Arrays are sparse: it is possible to add elements at any index (even
+negative) without intervening indices.
 
-Class defs are joined. The junction will happen if:
-* They all have the same number of arguments
-* They are all abstract, except one; or there is a redefinition in the
-  class
+Method | Usage
+-------|------
+`Size` | Return the number of existing elements in the array (note: non-assigned entries are not counted)
+`Has` | Return true if the value at the given index exists
+`ForEach` | Run a function for each element in the array
+`Map` | Run a function for each element in the array, given a seed, and returns the consolidated result
 
+### Dictionaries
 
-# To be sorted…
+Dictionaries are an unordered collection of data. Each value is
+assigned to a _key_ which must be a string. Iterating through the
+dictionary is done in no particular order (the only certain thing is
+that all values will be handled).
 
-Below is copied from the old README file. It needs to be cleaned up
-and organized.
+_Manifest dictionaries_ are dictionaries directly written in the
+source code. They are written using curly brackets/
 
-## Language semantics notes
+Method | Usage
+-------|------
+`Size` | Return the number of existing elements in the dictionary
+`Has` | Return true if the value at the given key exists
+`ForEach` | Run a function for each element in the dictionary
+`Map` | Run a function for each element in the dictionary, given a seed, and returns the consolidated result
 
- * Arrays are sparse: it is possible to add elements at any index
-   (even negative) without intervening indices. Manifest arrays don't
-   have indices: they are created starting from index 0, with
-   incrementing indices. When iterating on sparse arrays, the values
-   are given in ascending index order.
- * The `result` reserved identifier is used to assign a value that
-   will be returned from a `def` function.
- * The `import` clauses help modularize complex rulesets. They import
-   sub-rulesets within a specific scope. The identifier identifies the
-   scope within the importing ruleset, and must be unique. The string
-   is the path of the ruleset to import. The `import` clauses cannot
-   be defined after filters (but they can be mixed with `def`
-   clauses).  The functions `def`ined in the scope are callable via
-   their name prefixed with the scope identifier and a dot. The
-   filters are imported in order, and before those of the importing
-   ruleset. Imports can be nested, the same rules apply recursively.
- * `local` variables have meaning only in `def` functions, not in
-   filters.
- * There is no `null`. By design. But there is a way to detect a value
-   that does not exist: the `exists` operator. That operator detects
-   access to a non-existent index in an array, to a non-existent key
-   in a dictionary, but also if a variable is null or non-initialized.
-   *Note*: a non-existent value cannot be passed as parameter.
- * Comments are either bash-style (lines starting with a hashtag) or
-   C-style (`//` and `/*`…`*/`)
+### Methods
 
-## Native values and functions
+Methods are objects too! More on that below: see _functional programming_.
 
-Some functions and values are provided natively by the interpreter.
+Method | Usage
+-------|------
+`Invoke` | Run the function or method object with the provided arguments.
 
-### Global variables
+## Native variables
 
-The `arguments` variable is predefined and returns an array of the
-strings passed to the program.
+Macchiato provides a few standard objects:
 
-### Other functions
+Variable name | Scope | Usage
+--------------|-------|------
+`event` | Global | See above: the current MIDI event.
+`arguments` | Global | An array of strings: all the arguments passed to Macchiato after the double-hyphen.
+`result` | Def local | This variable holds what is returned from the def. May stay undefined for a procedure.
 
-Other functions are natively defined by the interpreter:
+## Native functions
+
+Macchiato provides a small native toolbox:
 
 Function name | Arguments
 ------------- | ---------
@@ -255,25 +230,117 @@ Notes:
  * `toString` and `fromString` work in a similar way; but the data is
    kept in a string instead of being read from / written to a file.
 
-## Methods
+# Defs
 
-Methods are functions with a target (typically, at the left side of a dot). Some objects provide native methods:
+"Defs" are what Macchiato calls named functions and procedures.
 
-Object type   | Method
-------------- | ---------
-Array | `size`: return the number of existing elements in the array (note, if the array is sparse, non-assigned entries are not counted
-Array | `has`: return true if the value at the given index exists
-Array | `forEach`: run a function for each element in the array
-Array | `map`: run a function for each element in the array, given a seed, and returns the consolidated result
-Dictionary | `size`: return the number of existing elements in the dictionary
-Dictionary | `has`: return true if the value at the given key exists
-Array | `forEach`: run a function for each element in the dictionary
-Array | `map`: run a function for each element in the dictionary, given a seed, and returns the consolidated result
-Pattern | `matcher`: return a matcher that matches a given string
-Matcher | `matches`: return true if the string matches the pattern
-Matcher | `group`: return the content of a group. The argument is either a number (n-th group) or a string (named group).
+Those defs have the following particularities:
+* They have a name
+* They take arguments
+* They can return a value (by assigning it to the `result` local variable)
+* They can have local variables, introduced by the `local`
+  keyword. Note that event filter execution blocks cannot have local
+  variables.
 
-## Functional programming
+Defs also have what some call "contracts": a def contract is how it
+declares its behaviour is:
+* What it expects when called — this is called the _precondition_ and
+  is introduced by the `requires` keyword
+* What it provides — this is called the _postcondition_ and is
+  introduced by the `ensures` keyword
 
-A method or a function can be used as an object and passed around, for
-instance to the `forEach` array method.
+The precondition and postcondition can be:
+* A simple boolean: it must be true
+* An array: all the values must be true
+* A dictionary: all the values must be true
+
+Any other kind of expression is refused and will raise an error.
+
+# Modules
+
+Modules can be viewed as a _coherent unit of computation_. They are
+simply reified as separate Macchiato rule files.
+
+Modularity helps organize the program. It provides a simple
+encapsulation mechanism: when importing a module, _only the public
+defs and classes_ can be accessed. A def or a class is public if its
+name starts with an upper-case letter. Everything else is private to
+the module.
+
+An `import` clause is used to import a module with a given
+name. Access to that module is done by prefixing a public object of
+that module with the import name and a dot.
+
+Those files can contain filters. In that case, the filters are
+imported in order, and before those of the importing module.
+Note: `import` clauses cannot be defined after filters (but they can
+be mixed with `def` clauses).
+
+Imports can be nested, the same rules apply recursively. As always,
+nested imports are accessible only if their name is public (i.e. start
+with an upper-case letter).
+
+# Object-Oriented Programming
+
+Although less frequently used, Macchiato allows quite advanced usage
+of Object-Oriented techniques. Its semantics is a blend of Go, Python,
+and Eiffel.
+
+In Macchiato it is possible to declare classes. Those classes allow
+usual object-oriented programming, and have the following
+characteristics:
+
+* Public members (fields and methods) are those with a name starting
+  by an upper-case letter. Every other member is private (accessible
+  only by the class and its descendants). Note that an object cannot
+  access private members of another object _even if it is of the same
+  class_.
+
+* Methods can be abstract: simply end them with a semi-colon instead of a
+  block.
+
+* Multiple inheritance is possible. Name clashes must be resolved
+  (more on that below).
+
+* Classes can have contracts too:
+  * Class methodss must honor _their postcondition and all the
+  postconditions of their precursors_
+  * Class methodss must honor _any of their precondition and their
+    precursors'_
+  * Classes themselves can have _invariants_, introduced by the
+    `where`keyword. The invariant must hold at all time.
+
+## Name clash resolution
+
+Class fields have unique names. When there is multiple inheritance,
+all the fields from all the parents must have distinct names.
+
+Class methods are joined. The junction will happen if:
+* They all have the same number of arguments
+* They are all abstract, except one; or there is a redefinition in the
+  class
+
+All other junctions are disallowed and will raise an error.
+
+# Functional programming
+
+In Macchiato functions and methods are objects of their own kind, and
+can be handed around. Such an object can be executed by invoking it
+with the right parameters, using the `Invoke` method.
+
+See for instance the `Map` and `ForEach` methods of the Array and
+Dictionary native data structures.
+
+# Last but not least… about object existence
+
+There is no `null`. By design.
+
+But there is a way to detect a value that does not exist: the `exists`
+operator. That operator detects access to a non-existent index in an
+array, to a non-existent key in a dictionary, but also if a variable
+or class field that is non-initialized or not yet assigned.
+
+Once a variable or a field is assigned, it cannot be unassigned; but
+it can be reassigned.
+
+*Note*: a non-existent value cannot be passed as parameter.
