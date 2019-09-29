@@ -74,7 +74,7 @@ The instructions are:
 
 Example instruction |What it does
 --------------------|------------
-``print("Hello world!");`` | Displays ``Hello world!``
+``System.Print("Hello world!");`` | Displays ``Hello world!``
 ``brew_coffee();`` | Calls a function that seemingly brews coffee (note: it is a good practice to rightly name your functions…)
 ``world.spin(faster);`` | Calls a function in either the object or the imported file names ``world``; passes the ``faster`` expression. The function does whatever it should do with that data.
 ``bpm = 112;`` | Assigns the expression ``112`` (a number, then) to the variable named ``bpm``. From now on and until the next assignment, the ``bpm`` will be replaced by its value ``112``.
@@ -150,7 +150,7 @@ parentheses containing zero, one, or more argument names (separated by
 commas), and a block that describes what happens when the function is
 called with the right number of arguments.
 
-If the function assigns a value to the special ``result`` variable,
+If the function assigns a value to the special ``Result`` variable,
 that value becomes the resulting value of the function when it
 ends. That allows a function to act as an expression.
 
@@ -158,7 +158,7 @@ Example:
 
 ```javascript
 def hello(name) {
-    print("Hello, " + name + "!");
+    System.Print("Hello, " + name + "!");
 }
 ```
 
@@ -187,8 +187,8 @@ triggered.
 Example:
 
 ```javascript
-(event.type == NOTE_ON) and (event.velocity > 0) {
-    velocity[event.channel][event.pitch] = event.velocity;
+(Event.type == NOTE_ON) and (Event.velocity > 0) {
+    velocity[Event.channel][Event.pitch] = Event.velocity;
     emit;
     next;
 }

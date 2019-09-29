@@ -62,30 +62,30 @@ MIDI event | role
 
 ### Event value
 
-The `event` system variable contains all the information necessary to
+The `Event` system variable contains all the information necessary to
 identify the event currently being treated. It contains the following
 information:
 
 Identifier | Content
 ---------- | --------
-`event.Tick` | The MIDI tick at which the event happens
-`event.Type` | The type of the event, either a meta message event: `SEQUENCE_NUMBER`, `TEXT`, `COPYRIGHT`, `TRACK_NAME`, `INSTRUMENT_NAME`, `LYRICS`, `MARKER_TEXT`, `CUE_POINT`, `CHANNEL_PREFIX`, `END_OF_TRACK`, `TEMPO`, `TIME_SIGNATURE`, `KEY_SIGNATURE`; or a short message event: `NOTE_OFF`, `NOTE_ON`, `POLY_PRESSURE`, `CONTROL_CHANGE`, `PROGRAM_CHANGE`, `CHANNEL_PRESSURE`, `PITCH_BEND`.
-`event.Sequence` | Only for `SEQUENCE_NUMBER` events: the sequence number
-`event.Text` | Only for text meta events (i.e. `TEXT`, `COPYRIGHT`, `TRACK_NAME`, `INSTRUMENT_NAME`, `LYRICS`, `MARKER_TEXT`, `CUE_POINT`): the text string
-`event.Bpm` | Only for `TEMPO` events: the number of beats per minute
-`event.Numerator` | Only for `TIME_SIGNATURE` events: the signature numerator
-`event.Denominator` | Only for `TIME_SIGNATURE` events: the signature denominator
-`event.Metronome` | Only for `TIME_SIGNATURE` events: the signature metronome, i.e. the number of MIDI ticks per metronome beat (usually 24)
-`event.Ticks` | Only for `TIME_SIGNATURE` events: the signature ticks, i.e. the number of 32ths that happen per quarter note (usually 8)
-`event.KeySig` | Only for `KEY_SIGNATURE`events: the key signature, between -7 and 7 (Cb to C# major, or Ab to A# minor)
-`event.Mode` | Only for `KEY_SIGNATURE`events: the key mode, 0 for major and 1 for minor
-`event.Channel` | Only for short message events (i.e. `NOTE_OFF`, `NOTE_ON`, `POLY_PRESSURE`, `CONTROL_CHANGE`, `PROGRAM_CHANGE`, `CHANNEL_PRESSURE`, `PITCH_BEND`): the channel to which the event applies
-`event.Velocity` | Only for `NOTE_ON` and `NOTE_OFF` events: the velocity of the note being resp. pushed or released
-`event.Pitch` | Only for `NOTE_ON` and `NOTE_OFF` events: the pitch of the note being resp. pushed or released
-`event.Pressure` | Only for `POLY_PRESSURE` and `CHANNEL_PRESSURE` events: the pressure to apply
-`event.Mpc` | Only for `CONTROL_CHANGE` events: the type of Multi-Point Controller: either sliding controllers: `BANK`, `MODULATION_WHEEL`, `BREATH`, `FOOT`, `PORTAMENTO_TIME`, `CHANNEL_VOLUME`, `BALANCE`, `PAN`, `EXPRESSION`, `EFFECT_1`, `EFFECT_2`, `GENERAL_PURPOSE_1`, `GENERAL_PURPOSE_2`, `GENERAL_PURPOSE_3`, `GENERAL_PURPOSE_4`, `FINE_BANK`, `FINE_MODULATION_WHEEL`, `FINE_BREATH`, `FINE_FOOT`, `FINE_PORTAMENTO_TIME`, `FINE_CHANNEL_VOLUME`, `FINE_BALANCE`, `FINE_PAN`, `FINE_EXPRESSION`, `FINE_EFFECT_1`, `FINE_EFFECT_2`, `FINE_GENERAL_PURPOSE_1`, `FINE_GENERAL_PURPOSE_2`, `FINE_GENERAL_PURPOSE_3`, `FINE_GENERAL_PURPOSE_4`; or switch controllers: `DAMPER_PEDAL`, `PORTAMENTO`, `SOSTENUTO`, `SOFT_PEDAL`, `LEGATO_PEDAL`, `NRPN_MSB`, `NRPN_LSB`, `RPN_MSB`, `RPN_LSB`, `PARAMETER_VALUE`, `FINE_PARAMETER_VALUE`
-`event.value` | For `CONTROL_CHANGE` events: the value of the Multi-Point Controller (either a number between 0 and 127 for sliding controllers; or a boolean for switch controllers); for `PITCH_BEND` events: the value of the pitch bend (between -8192 and 8191); for `MODULATION` events: the value of the modulation wheel (between 0 and 127)
-`event.Patch` | Only for `PROGRAM_CHANGE` events: the patch number
+`Event.Tick` | The MIDI tick at which the event happens
+`Event.Type` | The type of the event, either a meta message event: `SEQUENCE_NUMBER`, `TEXT`, `COPYRIGHT`, `TRACK_NAME`, `INSTRUMENT_NAME`, `LYRICS`, `MARKER_TEXT`, `CUE_POINT`, `CHANNEL_PREFIX`, `END_OF_TRACK`, `TEMPO`, `TIME_SIGNATURE`, `KEY_SIGNATURE`; or a short message event: `NOTE_OFF`, `NOTE_ON`, `POLY_PRESSURE`, `CONTROL_CHANGE`, `PROGRAM_CHANGE`, `CHANNEL_PRESSURE`, `PITCH_BEND`.
+`Event.Sequence` | Only for `SEQUENCE_NUMBER` events: the sequence number
+`Event.Text` | Only for text meta events (i.e. `TEXT`, `COPYRIGHT`, `TRACK_NAME`, `INSTRUMENT_NAME`, `LYRICS`, `MARKER_TEXT`, `CUE_POINT`): the text string
+`Event.Bpm` | Only for `TEMPO` events: the number of beats per minute
+`Event.Numerator` | Only for `TIME_SIGNATURE` events: the signature numerator
+`Event.Denominator` | Only for `TIME_SIGNATURE` events: the signature denominator
+`Event.Metronome` | Only for `TIME_SIGNATURE` events: the signature metronome, i.e. the number of MIDI ticks per metronome beat (usually 24)
+`Event.Ticks` | Only for `TIME_SIGNATURE` events: the signature ticks, i.e. the number of 32ths that happen per quarter note (usually 8)
+`Event.KeySig` | Only for `KEY_SIGNATURE`events: the key signature, between -7 and 7 (Cb to C# major, or Ab to A# minor)
+`Event.Mode` | Only for `KEY_SIGNATURE`events: the key mode, 0 for major and 1 for minor
+`Event.Channel` | Only for short message events (i.e. `NOTE_OFF`, `NOTE_ON`, `POLY_PRESSURE`, `CONTROL_CHANGE`, `PROGRAM_CHANGE`, `CHANNEL_PRESSURE`, `PITCH_BEND`): the channel to which the event applies
+`Event.Velocity` | Only for `NOTE_ON` and `NOTE_OFF` events: the velocity of the note being resp. pushed or released
+`Event.Pitch` | Only for `NOTE_ON` and `NOTE_OFF` events: the pitch of the note being resp. pushed or released
+`Event.Pressure` | Only for `POLY_PRESSURE` and `CHANNEL_PRESSURE` events: the pressure to apply
+`Event.Mpc` | Only for `CONTROL_CHANGE` events: the type of Multi-Point Controller: either sliding controllers: `BANK`, `MODULATION_WHEEL`, `BREATH`, `FOOT`, `PORTAMENTO_TIME`, `CHANNEL_VOLUME`, `BALANCE`, `PAN`, `EXPRESSION`, `EFFECT_1`, `EFFECT_2`, `GENERAL_PURPOSE_1`, `GENERAL_PURPOSE_2`, `GENERAL_PURPOSE_3`, `GENERAL_PURPOSE_4`, `FINE_BANK`, `FINE_MODULATION_WHEEL`, `FINE_BREATH`, `FINE_FOOT`, `FINE_PORTAMENTO_TIME`, `FINE_CHANNEL_VOLUME`, `FINE_BALANCE`, `FINE_PAN`, `FINE_EXPRESSION`, `FINE_EFFECT_1`, `FINE_EFFECT_2`, `FINE_GENERAL_PURPOSE_1`, `FINE_GENERAL_PURPOSE_2`, `FINE_GENERAL_PURPOSE_3`, `FINE_GENERAL_PURPOSE_4`; or switch controllers: `DAMPER_PEDAL`, `PORTAMENTO`, `SOSTENUTO`, `SOFT_PEDAL`, `LEGATO_PEDAL`, `NRPN_MSB`, `NRPN_LSB`, `RPN_MSB`, `RPN_LSB`, `PARAMETER_VALUE`, `FINE_PARAMETER_VALUE`
+`Event.value` | For `CONTROL_CHANGE` events: the value of the Multi-Point Controller (either a number between 0 and 127 for sliding controllers; or a boolean for switch controllers); for `PITCH_BEND` events: the value of the pitch bend (between -8192 and 8191); for `MODULATION` events: the value of the modulation wheel (between 0 and 127)
+`Event.Patch` | Only for `PROGRAM_CHANGE` events: the patch number
 
 ### Event functions
 
@@ -205,30 +205,31 @@ Macchiato provides a few standard objects:
 
 Variable name | Scope | Usage
 --------------|-------|------
-`event` | Global | See above: the current MIDI event.
-`arguments` | Global | An array of strings: all the arguments passed to Macchiato after the double-hyphen.
-`result` | Def local | This variable holds what is returned from the def. May stay undefined for a procedure.
+`Event` | Global | See above: the current MIDI event.
+`Arguments` | Global | An array of strings: all the arguments passed to Macchiato after the double-hyphen.
+`Result` | Def local | This variable holds what is returned from the def. May stay undefined for a procedure.
 
 ## Native functions
 
-Macchiato provides a small native toolbox:
+Macchiato provides a small native toolbox, available as methods of the `System` object:
 
 Function name | Arguments
 ------------- | ---------
-`random`      | `max`: the upper bound of the random to draw. The value actually returned will be between 0 and `max`-1 inclusive.
-`read`        | `file`: the file name. The returned value is the content of the file, which must be a valid object.
-`write`       | `file`: the file name. `value`: the object to write. Nothing is returned.
-`toString`    | `value`: the value to convert. The returned value is a string that contains the serialized object.
-`fromString`  | `data`: the serialized value to convert. The returned value is the deserialized object.
-`print`       | `string`: the string to be printed on the console.
+`System.Random`      | `max`: the upper bound of the random to draw. The value actually returned will be between 0 and `max`-1 inclusive.
+`System.Read`        | `file`: the file name. The returned value is the content of the file, which must be a valid object.
+`System.Write`       | `file`: the file name. `value`: the object to write. Nothing is returned.
+`System.ToString`    | `value`: the value to convert. The returned value is a string that contains the serialized object.
+`System.FromString`  | `data`: the serialized value to convert. The returned value is the deserialized object.
+`System.Print`       | `string`: the string to be printed on the console.
 
 Notes:
- * `read` and `write` handle file writing of complete objects. The
-   notation used is similar to (yet different from) JSON. The main
-   difference is that the array indexes are also recorded (because
-   they are sparse arrays). There is also no `null`.
- * `toString` and `fromString` work in a similar way; but the data is
-   kept in a string instead of being read from / written to a file.
+ * `System.Read` and `System.Write` handle file writing of complete
+   objects. The notation used is similar to (yet different from)
+   JSON. The main difference is that the array indexes are also
+   recorded (because they are sparse arrays). There is also no `null`.
+ * `System.ToString` and `System.FromString` work in a similar way;
+   but the data is kept in a string instead of being read from /
+   written to a file.
 
 # Defs
 
@@ -237,7 +238,7 @@ Notes:
 Those defs have the following particularities:
 * They have a name
 * They take arguments
-* They can return a value (by assigning it to the `result` local variable)
+* They can return a value (by assigning it to the `Result` local variable)
 * They can have local variables, introduced by the `local`
   keyword. Note that event filter execution blocks cannot have local
   variables.
@@ -303,9 +304,9 @@ characteristics:
   (more on that below).
 
 * Classes can have contracts too:
-  * Class methodss must honor _their postcondition and all the
+  * Class methods must honor _their postcondition and all the
   postconditions of their precursors_
-  * Class methodss must honor _any of their precondition and their
+  * Class methods must honor _any of their precondition and their
     precursors'_
   * Classes themselves can have _invariants_, introduced by the
     `where`keyword. The invariant must hold at all time.

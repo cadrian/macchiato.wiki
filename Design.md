@@ -51,7 +51,7 @@ Instruction ::= Block
              |  Local
              |  Next
              |  While
-             |  ("result" | Identifier) (InstructionTarget)* InstructionSuffix
+             |  ("Result" | Identifier) (InstructionTarget)* InstructionSuffix
 
 InstructionTarget ::= "[" Expression "]"
                    |  "." Identifier
@@ -116,7 +116,7 @@ AtomicExpression ::= ManifestString
                   |  ManifestDictionary
                   |  ManifestNumber
                   |  Identifier (FunctionCall)?
-                  |  "result"
+                  |  "Result"
                   |  "false"
                   |  "true"
                   |  "(" Expression ")"
