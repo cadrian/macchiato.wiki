@@ -216,6 +216,7 @@ Macchiato provides a small native toolbox, available as methods of the `System` 
 Function name | Arguments
 ------------- | ---------
 `System.Random`      | `max`: the upper bound of the random to draw. The value actually returned will be between 0 and `max`-1 inclusive.
+`System.GaussRandom` | `range`: half-width of the Gauss bell
 `System.Read`        | `file`: the file name. The returned value is the content of the file, which must be a valid object.
 `System.Write`       | `file`: the file name. `value`: the object to write. Nothing is returned.
 `System.ToString`    | `value`: the value to convert. The returned value is a string that contains the serialized object.
