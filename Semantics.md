@@ -173,6 +173,7 @@ Method | Usage
 `Has` | Return true if the value at the given index exists
 `ForEach` | Run a function for each element in the array
 `Map` | Run a function for each element in the array, given a seed, and returns the consolidated result
+`Sort` | Sort the values, indexes are reset to successive values starting from 0
 
 ### Dictionaries
 
